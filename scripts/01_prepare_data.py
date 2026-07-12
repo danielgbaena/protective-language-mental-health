@@ -1,15 +1,11 @@
-import json
-import re
-from pathlib import Path
-
+import json, re
 import pandas as pd
 
+from pathlib import Path
 
 CORPUS_PATH = Path("data/raw/corpusMentalRiskES")
 MESSAGES_PATH = CORPUS_PATH / "processed" / "Depress" / "data"
-GOLD_LABELS_PATH = (
-    CORPUS_PATH / "processed" / "Depress" / "gold" / "gold_label.csv"
-)
+GOLD_LABELS_PATH = CORPUS_PATH / "processed" / "Depress" / "gold" / "gold_label.csv"
 
 OUTPUT_PATH = Path("data/processed/subjects_data.json")
 
@@ -32,9 +28,7 @@ def load_subjects(gold_labels):
 
         subject_id = file_path.stem
 
-        subject_labels = gold_labels.loc[
-            gold_labels["nick"] == subject_id
-        ]
+        subject_labels = gold_labels.loc[gold_labels["nick"] == subject_id]
 
         if subject_labels.empty:
             raise ValueError(f"No gold labels found for subject '{subject_id}'.")
@@ -49,9 +43,7 @@ def load_subjects(gold_labels):
             {
                 "subject_id": subject_id,
                 "diagnosis": (
-                    "depression"
-                    if int(subject_labels["bs"].iloc[0])
-                    else "healthy"
+                    "depression" if int(subject_labels["bs"].iloc[0]) else "healthy"
                 ),
                 "bsa": int(subject_labels["bsa"].iloc[0]),
                 "bsf": int(subject_labels["bsf"].iloc[0]),
@@ -86,4 +78,3 @@ def main():
 
 if __name__ == "__main__":
     main()
-    
