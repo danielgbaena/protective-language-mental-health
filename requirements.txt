@@ -2,6 +2,7 @@ openai
 pandas
 python-dotenv
 requests
+scikit-learn
 scipy
 torch
 tqdm

@@ -1,0 +1,6 @@
+baseline,method,rho,p_value
+hs_cardiffnlp_sentiment,hs_support_lexicon,0.06506031500394795,0.14671571809972306
+hs_cardiffnlp_sentiment,hs_deepseek_chat,0.530731696392479,1.3245551114458967e-37
+hs_cardiffnlp_sentiment,hs_gpt_5_mini,0.41889626682409054,1.2711899835664148e-22
+hs_cardiffnlp_sentiment,hs_mistral_small_2506,0.5589364697110887,2.4026097726096012e-42
+hs_cardiffnlp_sentiment,hs_llms_consensus,0.5108403047834482,1.6111293777662775e-34
