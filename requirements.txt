@@ -2,6 +2,7 @@ openai
 pandas
 python-dotenv
 requests
+scipy
 torch
 tqdm
 transformers
