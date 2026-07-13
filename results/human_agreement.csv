@@ -1,0 +1,5 @@
+annotator_1,annotator_2,cohen_kappa,krippendorff_alpha
+Annotator 1,Annotator 2,0.7876918663032564,
+Annotator 1,Annotator 3,0.7197102409923772,
+Annotator 2,Annotator 3,0.8159916008178151,
+All annotators,All annotators,,0.7718627162086278
