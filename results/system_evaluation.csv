@@ -1,0 +1,9 @@
+comparison_type,system_1,system_2,cohen_kappa
+llm_pairwise,hs_deepseek_chat,hs_gpt_5_mini,0.683093951772302
+llm_pairwise,hs_deepseek_chat,hs_mistral_small_2506,0.7731534910559723
+llm_pairwise,hs_gpt_5_mini,hs_mistral_small_2506,0.5862139080927207
+llm_vs_human_majority,hs_deepseek_chat,label,0.6042937495048721
+llm_vs_human_majority,hs_gpt_5_mini,label,0.5325922182920666
+llm_vs_human_majority,hs_mistral_small_2506,label,0.6185239281725234
+baseline_vs_human_majority,hs_cardiffnlp_sentiment,label,0.07949295107214782
+baseline_vs_human_majority,hs_support_lexicon,label,0.03149955634427681
