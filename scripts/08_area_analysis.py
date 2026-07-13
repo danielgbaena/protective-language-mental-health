@@ -1,30 +1,73 @@
-import pandas as pd
-
 from pathlib import Path
 
-import json
 import numpy as np
+import pandas as pd
 from scipy.integrate import simpson
 from scipy.interpolate import UnivariateSpline
 
-INPUT_DIR = Path("results/histogram_values")
+INPUT_FILE = Path("results/message_level_analysis.csv")
 OUTPUT_FILE = Path("results/area_analysis.csv")
 
-MODEL_FILES = {
-    "deepseek-chat": INPUT_DIR / "deepseek-chat.json",
-    "gpt-5-mini": INPUT_DIR / "gpt-5-mini.json",
-    "mistral-small-2506": INPUT_DIR / "mistral-small-2506.json",
+MODEL_COLUMNS = {
+    "deepseek-chat": "hs_deepseek_chat",
+    "gpt-5-mini": "hs_gpt_5_mini",
+    "mistral-small-2506": "hs_mistral_small_2506",
 }
+
+GROUP_NAMES = ["depression", "bsa", "bsf", "bso", "healthy"]
 
 PERCENTAGES = [0, 4, 12, 20, 28, 36, 44, 52, 60, 68, 76, 84, 92, 100]
 
 
-def load_histograms():
+def aggregate_subjects(data, model_column):
+    return (
+        data.groupby("subject_id", sort=False)
+        .agg(
+            hs_count=(model_column, "sum"),
+            messages_count=(model_column, "size"),
+            diagnosis=("diagnosis", "first"),
+            bsa=("bsa", "first"),
+            bsf=("bsf", "first"),
+            bso=("bso", "first"),
+        )
+        .reset_index()
+    )
+
+
+def calculate_histogram_values(subject_data, group_name):
+    if group_name == "healthy":
+        data = subject_data[subject_data["diagnosis"] == "healthy"]
+    elif group_name == "depression":
+        data = subject_data[subject_data["diagnosis"] == "depression"]
+    else:
+        data = subject_data[
+            (subject_data["diagnosis"] == "depression")
+            & (subject_data[group_name] == 1)
+        ]
+
+    values, _ = np.histogram(data["hs_percentage"], bins=10)
+
+    histogram_values = [int(value) for value in values]
+    histogram_values.insert(0, 0)
+    histogram_values.extend([0, 0, 0])
+
+    return histogram_values
+
+
+def generate_histograms(data):
     histograms = {}
 
-    for model_name, path in MODEL_FILES.items():
-        with path.open() as file:
-            histograms[model_name] = json.load(file)
+    for model_name, model_column in MODEL_COLUMNS.items():
+        subject_data = aggregate_subjects(data, model_column)
+
+        subject_data["hs_percentage"] = (
+            subject_data["hs_count"] / subject_data["messages_count"] * 100
+        )
+
+        histograms[model_name] = {
+            group_name: calculate_histogram_values(subject_data, group_name)
+            for group_name in GROUP_NAMES
+        }
 
     return histograms
 
@@ -105,7 +148,9 @@ def calculate_area_difference(areas):
 
 
 def main():
-    histograms = load_histograms()
+    data = pd.read_csv(INPUT_FILE)
+
+    histograms = generate_histograms(data)
 
     output_rows = []
 
@@ -149,6 +194,7 @@ def main():
             "  extra_hs_ratio:",
             area_difference["extra_hs_ratio"],
         )
+
     output_data = pd.DataFrame(output_rows)
 
     OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
