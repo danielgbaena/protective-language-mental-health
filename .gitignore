@@ -46,3 +46,20 @@ results/figures/*
 # Temporary files
 *.log
 *.tmp
+# Restricted or derived message-level data
+data/annotations/*
+data/human_agreement.csv
+data/system_evaluation.csv
+!data/annotations/.gitkeep
+
+results/llm_annotations/*
+results/baseline_annotations/*
+results/message_level_analysis.csv
+results/message_level_annotations.csv
+results/prompt_sensitivity/alternative_prompt_predictions.csv
+
+!results/llm_annotations/.gitkeep
+!results/baseline_annotations/.gitkeep
+
+# Restricted subject-level derived data
+results/subject_level_analysis.csv
