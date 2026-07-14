@@ -1,0 +1,4 @@
+model,agreement_rate,cohen_kappa_original_vs_alternative,changed_predictions,total_messages
+deepseek-chat,0.8675675675675676,0.6558596864204091,49,370
+gpt-5-mini,0.8945945945945946,0.7699518540955903,39,370
+mistral-small-2506,0.9297297297297298,0.8120506408252579,26,370

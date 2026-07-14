@@ -1,0 +1,4 @@
+model,true_nhs_pred_nhs,true_nhs_pred_hs,true_hs_pred_nhs,true_hs_pred_hs
+deepseek-chat,256,52,2,60
+gpt-5-mini,238,70,0,62
+mistral-small-2506,267,41,7,55

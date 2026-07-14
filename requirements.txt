@@ -10,3 +10,4 @@ transformers
 krippendorff
 matplotlib
 seaborn
+statsmodels
