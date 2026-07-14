@@ -22,7 +22,15 @@ def load_model_annotations(file_path, prediction_column):
     rows = []
 
     for subject in subjects:
-        subject_id = Path(subject["file_name"]).stem
+        if "subject_id" in subject:
+            subject_id = str(subject["subject_id"])
+        elif "file_name" in subject:
+            subject_id = Path(subject["file_name"]).stem
+        else:
+            raise ValueError(
+                f"Annotation record in {file_path} has neither "
+                "'subject_id' nor 'file_name'."
+            )
 
         for message_index, message in enumerate(subject["messages"]):
             rows.append(
