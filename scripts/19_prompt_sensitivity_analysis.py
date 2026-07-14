@@ -643,6 +643,21 @@ def main():
     load_dotenv()
 
     evaluation = load_evaluation_data()
+
+    if args.metrics_only:
+        if not PREDICTIONS_FILE.exists():
+            raise FileNotFoundError(
+                f"{PREDICTIONS_FILE} does not exist. "
+                "Run the prompt-sensitivity analysis first or restore the "
+                "committed predictions file."
+            )
+
+        predictions = pd.read_csv(PREDICTIONS_FILE)
+
+        metrics, stability = compute_results(predictions)
+        print_results(metrics, stability)
+        return
+
     subject_lookup = load_subjects()
     verify_recovered_messages(evaluation, subject_lookup)
 
@@ -651,16 +666,15 @@ def main():
         overwrite=args.overwrite,
     )
 
-    if not args.metrics_only:
-        predictions = run_predictions(
-            predictions=predictions,
-            evaluation=evaluation,
-            subject_lookup=subject_lookup,
-            selected_models=args.models,
-            max_retries=args.max_retries,
-            retry_delay=args.retry_delay,
-            sleep_seconds=args.sleep,
-        )
+    predictions = run_predictions(
+        predictions=predictions,
+        evaluation=evaluation,
+        subject_lookup=subject_lookup,
+        selected_models=args.models,
+        max_retries=args.max_retries,
+        retry_delay=args.retry_delay,
+        sleep_seconds=args.sleep,
+    )
 
     metrics, stability = compute_results(predictions)
     print_results(metrics, stability)
