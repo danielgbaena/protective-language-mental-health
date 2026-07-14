@@ -157,6 +157,24 @@ def check_round(
     )
 
 
+def add_unavailable_check(
+    section,
+    claim,
+    manuscript_value,
+    source,
+    notes,
+):
+    add_check(
+        section,
+        claim,
+        manuscript_value,
+        "UNAVAILABLE",
+        "NEEDS_VERIFICATION",
+        source,
+        notes,
+    )
+
+
 def derive_group_fine(df):
     df = df.copy()
 
@@ -237,91 +255,131 @@ check_exact(
     MESSAGE_FILE,
 )
 
-raw_gold = pd.read_csv(RAW_GOLD_FILE, sep="\t")
+raw_corpus_available = (
+    RAW_GOLD_FILE.is_file()
+    and RAW_MESSAGES_PATH.is_dir()
+    and any(RAW_MESSAGES_PATH.glob("*.json"))
+)
 
-raw_counts = {
-    "control": {"subjects": 0, "original": 0, "retained_gt5": 0},
-    "bsa": {"subjects": 0, "original": 0, "retained_gt5": 0},
-    "bsf": {"subjects": 0, "original": 0, "retained_gt5": 0},
-    "bso": {"subjects": 0, "original": 0, "retained_gt5": 0},
-}
+if raw_corpus_available:
+    raw_gold = pd.read_csv(RAW_GOLD_FILE, sep="\t")
 
-for file_path in sorted(RAW_MESSAGES_PATH.glob("*.json")):
-    subject_id = file_path.stem
-    subject_row = raw_gold.loc[raw_gold["nick"] == subject_id]
+    raw_counts = {
+        "control": {"subjects": 0, "original": 0, "retained_gt5": 0},
+        "bsa": {"subjects": 0, "original": 0, "retained_gt5": 0},
+        "bsf": {"subjects": 0, "original": 0, "retained_gt5": 0},
+        "bso": {"subjects": 0, "original": 0, "retained_gt5": 0},
+    }
 
-    if len(subject_row) != 1:
-        raise ValueError(
-            f"{subject_id}: expected exactly one raw gold row, found {len(subject_row)}"
+    for file_path in sorted(RAW_MESSAGES_PATH.glob("*.json")):
+        subject_id = file_path.stem
+        subject_row = raw_gold.loc[raw_gold["nick"] == subject_id]
+
+        if len(subject_row) != 1:
+            raise ValueError(
+                f"{subject_id}: expected exactly one raw gold row, found {len(subject_row)}"
+            )
+
+        subject_row = subject_row.iloc[0]
+
+        if int(subject_row["bsa"]) == 1:
+            group = "bsa"
+        elif int(subject_row["bsf"]) == 1:
+            group = "bsf"
+        elif int(subject_row["bso"]) == 1:
+            group = "bso"
+        else:
+            group = "control"
+
+        with file_path.open(encoding="utf-8") as file:
+            raw_messages = json.load(file)
+
+        token_counts = [
+            len(re.findall(r"\w+", message["message"])) for message in raw_messages
+        ]
+
+        raw_counts[group]["subjects"] += 1
+        raw_counts[group]["original"] += len(raw_messages)
+        raw_counts[group]["retained_gt5"] += sum(
+            count > 5 for count in token_counts
         )
 
-    subject_row = subject_row.iloc[0]
+    for group, (expected_subjects, expected_messages) in group_expected.items():
+        check_exact(
+            section,
+            f"{group} raw subjects",
+            expected_subjects,
+            raw_counts[group]["subjects"],
+            RAW_GOLD_FILE,
+        )
 
-    if int(subject_row["bsa"]) == 1:
-        group = "bsa"
-    elif int(subject_row["bsf"]) == 1:
-        group = "bsf"
-    elif int(subject_row["bso"]) == 1:
-        group = "bso"
-    else:
-        group = "control"
+        check_exact(
+            section,
+            f"{group} original texts",
+            {
+                "control": 6287,
+                "bsa": 2756,
+                "bsf": 7926,
+                "bso": 401,
+            }[group],
+            raw_counts[group]["original"],
+            RAW_MESSAGES_PATH,
+        )
 
-    with file_path.open(encoding="utf-8") as file:
-        raw_messages = json.load(file)
+        check_exact(
+            section,
+            f"{group} retained texts under >5-token preprocessing rule",
+            expected_messages,
+            raw_counts[group]["retained_gt5"],
+            RAW_MESSAGES_PATH,
+        )
 
-    token_counts = [
-        len(re.findall(r"\w+", message["message"])) for message in raw_messages
+    check_exact(
+        section,
+        "Total original texts",
+        17370,
+        sum(counts["original"] for counts in raw_counts.values()),
+        RAW_MESSAGES_PATH,
+    )
+
+    check_exact(
+        section,
+        "Total retained texts under >5-token preprocessing rule",
+        12862,
+        sum(counts["retained_gt5"] for counts in raw_counts.values()),
+        RAW_MESSAGES_PATH,
+    )
+else:
+    unavailable_notes = (
+        "Raw MentalRiskES corpus unavailable; restore "
+        "data/raw/corpusMentalRiskES to verify this claim."
+    )
+
+    unavailable_raw_claims = [
+        ("control raw subjects", 166, RAW_GOLD_FILE),
+        ("control original texts", 6287, RAW_MESSAGES_PATH),
+        ("bsa raw subjects", 80, RAW_GOLD_FILE),
+        ("bsa original texts", 2756, RAW_MESSAGES_PATH),
+        ("bsf raw subjects", 240, RAW_GOLD_FILE),
+        ("bsf original texts", 7926, RAW_MESSAGES_PATH),
+        ("bso raw subjects", 13, RAW_GOLD_FILE),
+        ("bso original texts", 401, RAW_MESSAGES_PATH),
+        ("Total original texts", 17370, RAW_MESSAGES_PATH),
+        (
+            "Total retained texts under >5-token preprocessing rule",
+            12862,
+            RAW_MESSAGES_PATH,
+        ),
     ]
 
-    raw_counts[group]["subjects"] += 1
-    raw_counts[group]["original"] += len(raw_messages)
-    raw_counts[group]["retained_gt5"] += sum(count > 5 for count in token_counts)
-
-for group, (expected_subjects, expected_messages) in group_expected.items():
-    check_exact(
-        section,
-        f"{group} raw subjects",
-        expected_subjects,
-        raw_counts[group]["subjects"],
-        RAW_GOLD_FILE,
-    )
-
-    check_exact(
-        section,
-        f"{group} original texts",
-        {
-            "control": 6287,
-            "bsa": 2756,
-            "bsf": 7926,
-            "bso": 401,
-        }[group],
-        raw_counts[group]["original"],
-        RAW_MESSAGES_PATH,
-    )
-
-    check_exact(
-        section,
-        f"{group} retained texts under >5-token preprocessing rule",
-        expected_messages,
-        raw_counts[group]["retained_gt5"],
-        RAW_MESSAGES_PATH,
-    )
-
-check_exact(
-    section,
-    "Total original texts",
-    17370,
-    sum(counts["original"] for counts in raw_counts.values()),
-    RAW_MESSAGES_PATH,
-)
-
-check_exact(
-    section,
-    "Total retained texts under >5-token preprocessing rule",
-    12862,
-    sum(counts["retained_gt5"] for counts in raw_counts.values()),
-    RAW_MESSAGES_PATH,
-)
+    for claim, manuscript_value, source in unavailable_raw_claims:
+        add_unavailable_check(
+            section,
+            claim,
+            manuscript_value,
+            source,
+            unavailable_notes,
+        )
 
 
 # ============================================================
