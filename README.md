@@ -2,9 +2,9 @@
 
 Code and reproducibility materials for the study of **Hope Speech (HS) as a protective linguistic signal in depression-related social media discourse**.
 
-The repository contains the preprocessing, annotation, evaluation, statistical analysis, robustness analysis, figure-generation, and quantitative-audit code used in the study.
+The repository contains the complete preprocessing, annotation, evaluation, statistical analysis, robustness analysis, figure generation, and manuscript-audit pipeline used in the study.
 
-The experiments analyze Spanish social media messages from the **MentalRiskES** corpus and compare multiple Hope Speech annotation approaches, including:
+The repository supports the analysis of Spanish social media messages from the **MentalRiskES** corpus and compares multiple Hope Speech annotation approaches, including:
 
 - a lexicon-based baseline;
 - a multilingual sentiment baseline;
@@ -53,11 +53,13 @@ Aggregate statistical outputs that do not contain message text or subject identi
 ├── data/
 │   ├── annotations/
 │   │   └── .gitkeep
+│   ├── public/
+│   │   ├── human_annotations.csv
+│   │   └── system_evaluation.csv
 │   ├── processed/
 │   │   └── .gitkeep
 │   └── raw/
 │       └── .gitkeep
-│
 ├── results/
 │   ├── baseline_annotations/
 │   │   └── .gitkeep
@@ -68,9 +70,7 @@ Aggregate statistical outputs that do not contain message text or subject identi
 │   ├── predictions/
 │   ├── prompt_sensitivity/
 │   ├── statistics/
-│   ├── tables/
-│   └── aggregate analysis outputs
-│
+│   └── tables/
 ├── scripts/
 │   ├── 01_prepare_data.py
 │   ├── 02_annotate_llm.py
@@ -91,13 +91,21 @@ Aggregate statistical outputs that do not contain message text or subject identi
 │   ├── 17_multiple_testing_correction.py
 │   ├── 18_manuscript_quantitative_audit.py
 │   ├── 19_prompt_sensitivity_analysis.py
-│   └── 20_confusion_matrices.py
-│
+│   ├── 20_confusion_matrices.py
+│   ├── 21_export_public_human_annotations.py
+│   ├── 22_export_public_system_evaluation.py
+│   └── utils/
 ├── .env.example
 ├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
+
+### Directory Overview
+
+- `data/` stores local input data and intermediate datasets generated during preprocessing. Files derived from the MentalRiskES corpus are intentionally excluded from version control. The `data/public/` directory contains redistributable annotation artifacts that intentionally omit message text and user information.
+- `results/` contains aggregate outputs, figures, tables, and locally generated intermediate artifacts. Files containing MentalRiskES text or subject identifiers are intentionally not tracked.
+- `scripts/` contains the complete computational pipeline, from preprocessing through evaluation, statistical analyses, robustness analyses, figure generation, and manuscript auditing. It also includes export utilities for generating the public reproducibility artifacts.
 
 ## Experimental Pipeline
 
@@ -112,38 +120,40 @@ Data preprocessing
         ▼
 LLM annotation
         │
-        ├── DeepSeek Chat
-        ├── GPT-5 mini
-        └── Mistral Small 2506
-        │
         ▼
 Annotation merging
         │
-        ├── LLM predictions
-        ├── LLM majority-vote consensus
-        ├── sentiment baseline
-        └── lexicon baseline
+        ▼
+Baseline annotation
         │
         ▼
-Message-level and subject-level datasets
+Baseline merging
         │
-        ├── descriptive analyses
-        ├── agreement analyses
-        ├── statistical comparisons
-        ├── effect sizes and confidence intervals
-        ├── adjusted analyses
-        ├── multiple-comparison correction
-        ├── unanimous-prediction sensitivity analysis
-        ├── prompt-sensitivity analysis
+        ▼
+Subject-level aggregation
+        │
+        ▼
+Statistical analyses
+        ├── descriptive statistics
+        ├── area analysis
+        ├── baseline comparison
+        ├── human agreement
+        ├── system evaluation
+        ├── restricted-group analysis
+        ├── effect sizes
+        ├── adjusted analysis
+        ├── unanimous sensitivity analysis
+        ├── multiple-testing correction
+        ├── prompt sensitivity
         ├── confusion matrices
         ├── figure generation
-        └── manuscript-wide quantitative audit
+        └── manuscript quantitative audit
 ```
 
 ## Requirements
+The experiments were implemented in Python 3.11 and the required dependencies are listed in `requirements.txt`.
 
-
-The experiments were implemented in Python.
+The analyses were developed and tested under a Unix-like environment (Linux/macOS). They should also run on Windows with minor adjustments to the shell commands where necessary.
 
 Using a virtual environment is recommended:
 
@@ -183,6 +193,8 @@ python scripts/01_prepare_data.py
 
 After preprocessing, continue with the remaining scripts following the Recommended Execution Order described later in this document.
 
+Several later scripts additionally require locally prepared evaluation files and/or API credentials; see the relevant sections below for details.
+
 ## API Configuration
 
 The LLM annotation experiments require API credentials.
@@ -205,11 +217,11 @@ The `.env` file is ignored by Git and must not be committed.
 
 API credentials are required only for analyses that make new requests to externally hosted LLMs. Downstream analyses can be rerun without API calls when the required local prediction artifacts are already available.
 
+The annotation scripts automatically load environment variables from `.env`; no API keys need to be hard-coded in the source code.
+
 ## MentalRiskES Corpus
 
-The experiments use the depression subset of the **MentalRiskES** research collection.
-
-The dataset is distributed by the MentalRiskES authors under a research data-use agreement and is intentionally not redistributed in this repository.
+The experiments use the depression subset of the **MentalRiskES** research collection. Dataset access and redistribution restrictions are summarized in the Repository Scope and Data Availability sections; this section documents only the expected local directory layout.
 
 To reproduce the preprocessing pipeline:
 
@@ -246,7 +258,7 @@ python scripts/01_prepare_data.py
 
 The script:
 
-1. loads the MentalRiskES depression gold labels;
+1. loads the MentalRiskES depression gold-standard labels;
 2. loads the messages associated with each subject;
 3. retains messages containing **more than five word tokens**;
 4. associates each subject with the depression and coping-strategy labels used in the experiments;
@@ -281,7 +293,7 @@ gpt-5-mini
 mistral-small-2506
 ```
 
-Run each model separately.
+Run the annotation script separately for each model.
 
 ### DeepSeek Chat
 
@@ -311,9 +323,10 @@ Before API calls begin, the annotation script reports:
 - the number of remaining subjects;
 - the number of remaining messages.
 
-The user must explicitly confirm execution before API calls are made.
+Execution must be explicitly confirmed before any API calls are made.
 
 The annotation process is resumable. Results are saved incrementally, and subjects already marked as completed are skipped when the script is restarted.
+Rerunning the script without the `--overwrite` option preserves existing completed annotations.
 
 Raw LLM annotation outputs are written locally to:
 
@@ -357,6 +370,8 @@ Run the multilingual sentiment baseline with:
 python scripts/04_run_baselines.py
 ```
 
+This script computes both the multilingual sentiment baseline and the lexical support baseline described in the manuscript.
+
 The baseline predictions are written locally under:
 
 ```text
@@ -377,8 +392,8 @@ The script combines:
 
 - the three LLM predictions;
 - the LLM majority-vote consensus;
-- the sentiment baseline;
-- the lexicon-based baseline;
+- the multilingual sentiment baseline;
+- the lexical support baseline;
 - MentalRiskES subject labels.
 
 The resulting message-level analysis dataset is written locally to:
@@ -527,7 +542,7 @@ Run:
 python scripts/12_generate_figures.py
 ```
 
-The script generates manuscript figures from the message-level and subject-level analysis datasets.
+The script generates manuscript figures from the message-level and subject-level analysis datasets. Figure generation should normally be executed after all statistical analyses, prompt-sensitivity analyses, and confusion-matrix generation have completed, ensuring that every reported visualization reflects the final analysis outputs.
 
 Figures are written to:
 
@@ -670,14 +685,7 @@ NEEDS_VERIFICATION
 
 rather than treating unavailable source data as a failed quantitative claim.
 
-For the manuscript results, running the audit with the required local data and analysis artifacts produced:
-
-```text
-131 VERIFIED
-0 INCORRECT
-```
-
-quantitative checks.
+The exact number of verified and incorrect quantitative checks depends on the current manuscript version and the availability of local data and intermediate artifacts. Users should inspect the generated audit report (`results/manuscript_quantitative_audit.csv`) for the current verification totals rather than expecting fixed summary counts.
 
 ## Prompt-Sensitivity Analysis
 
@@ -755,6 +763,58 @@ The aggregate output is written to:
 results/confusion_matrices/confusion_matrices.csv
 ```
 
+## Public Reproducibility Exports
+
+Two helper scripts generate the redistributable annotation artifacts included under `data/public/`.
+
+### Export Public Human Annotations
+
+Run:
+
+```bash
+python scripts/21_export_public_human_annotations.py
+```
+
+This script exports only:
+
+- `message_id`;
+- the three independent human annotation labels;
+- the majority-vote consensus label.
+
+The exported file intentionally excludes all message text and user information.
+
+Output:
+
+```text
+data/public/human_annotations.csv
+```
+
+### Export Public System Evaluation
+
+Run:
+
+```bash
+python scripts/22_export_public_system_evaluation.py
+```
+
+This script exports only:
+
+- `message_id`;
+- the human majority-vote label;
+- predictions from the three LLMs;
+- the multilingual sentiment baseline prediction;
+- the lexical support baseline prediction.
+
+The exported file intentionally excludes all message text and user information.
+
+Output:
+
+```text
+data/public/system_evaluation.csv
+```
+
+Both scripts are intended solely to generate the redistributable reproducibility artifacts accompanying the manuscript and do not modify the original evaluation files.
+
 ## Recommended Execution Order
 
 For a complete execution from the downloaded MentalRiskES corpus, run:
@@ -782,8 +842,6 @@ For a complete execution from the downloaded MentalRiskES corpus, run:
         ↓
 11_system_evaluation.py
         ↓
-12_generate_figures.py
-        ↓
 13_restricted_analysis.py
         ↓
 14_effect_sizes.py
@@ -794,22 +852,32 @@ For a complete execution from the downloaded MentalRiskES corpus, run:
         ↓
 17_multiple_testing_correction.py
         ↓
-18_manuscript_quantitative_audit.py
-        ↓
 19_prompt_sensitivity_analysis.py
         ↓
 20_confusion_matrices.py
+        ↓
+12_generate_figures.py
+        ↓
+18_manuscript_quantitative_audit.py
+        ↓
+21_export_public_human_annotations.py
+        ↓
+22_export_public_system_evaluation.py
 ```
+
+This execution order reflects both the dependencies between scripts and the sequence used to generate the manuscript results. Running the scripts in a different order may cause later analyses or the manuscript audit to fail because required intermediate outputs have not yet been generated.
+
+The two export scripts at the end (`21_export_public_human_annotations.py` and `22_export_public_system_evaluation.py`) are optional final steps used only to generate the public reproducibility artifacts included in the repository.
 
 Not every script can be executed solely from the MentalRiskES corpus and API credentials.
 
 In particular:
 
-- `10_human_agreement.py` requires the locally prepared human-annotation evaluation file;
-- `11_system_evaluation.py` requires the locally prepared system-evaluation file;
-- `18_manuscript_quantitative_audit.py` requires the relevant local analysis and evaluation artifacts, although it can continue without the raw corpus;
-- `19_prompt_sensitivity_analysis.py` requires the evaluation sample and makes API requests unless `--metrics-only` is used with previously generated local predictions;
-- `20_confusion_matrices.py` requires the locally prepared system-evaluation file.
+- `10_human_agreement.py` additionally requires the locally prepared human-annotation evaluation file.
+- `11_system_evaluation.py` additionally requires the locally prepared system-evaluation file.
+- `19_prompt_sensitivity_analysis.py` additionally requires the evaluation sample and API access (unless `--metrics-only` is used with previously generated predictions).
+- `20_confusion_matrices.py` additionally requires the locally prepared system-evaluation file.
+- `18_manuscript_quantitative_audit.py` should normally be executed last because it validates the outputs generated by the previous analysis scripts.
 
 ## Reproducibility Levels
 
@@ -831,7 +899,7 @@ This level reproduces the complete computational workflow using the official Men
 
 ### Level 2: Analysis Reproduction from Local Intermediate Artifacts
 
-Requires locally retained intermediate artifacts, including the relevant message-level datasets, evaluation files, and model predictions.
+Requires locally available intermediate artifacts generated by a previous execution of the pipeline, including the relevant message-level datasets, evaluation files, and model predictions.
 
 This level allows the statistical analyses, robustness analyses, figures, prompt-sensitivity metrics, confusion matrices, and manuscript audit to be rerun without repeating all external API calls.
 
@@ -861,9 +929,11 @@ LLM outputs may vary across time because externally hosted models and inference 
 
 The repository therefore distinguishes between:
 
-1. rerunning the complete annotation workflow with currently available APIs;
-2. recomputing analyses from locally retained predictions;
-3. inspecting the aggregate outputs generated for the manuscript.
+- rerunning the complete annotation workflow with currently available APIs;
+- recomputing analyses from locally retained predictions;
+- inspecting the aggregate outputs generated for the manuscript.
+
+Because externally hosted LLMs may evolve over time, exact reproduction of the numerical results reported in the manuscript is best achieved by recomputing downstream analyses from the locally retained prediction artifacts generated during the original experiments rather than by rerunning the annotation stage with current model versions.
 
 The repository records the model identifiers, prompts, preprocessing rules, evaluation procedures, statistical analyses, robustness analyses, and aggregate outputs used in the study.
 
@@ -871,9 +941,9 @@ The raw model predictions generated for the manuscript are intentionally not tra
 
 ## Data Availability
 
-The experiments use the MentalRiskES research collection, which is distributed separately by its authors under a research data-use agreement.
+The MentalRiskES dataset is not redistributed with this repository. Researchers wishing to reproduce the preprocessing pipeline should obtain the official `corpusMentalRiskES.zip` archive from the dataset authors, complete any required access procedure, and extract it under `data/raw/corpusMentalRiskES/` as described above.
 
-This repository does not redistribute the dataset. Researchers wishing to reproduce the preprocessing pipeline should obtain the official `corpusMentalRiskES.zip` archive from the MentalRiskES authors, complete any required access procedure, and extract it under `data/raw/corpusMentalRiskES/`.
+These files intentionally omit all message text and user information. They contain only the original MentalRiskES message identifiers together with the corresponding annotation labels and model predictions. Researchers with authorized access to the MentalRiskES corpus can use these identifiers to align the public annotations with their local copy of the dataset.
 
 Some derived artifacts are intentionally excluded from Git because they contain copied MentalRiskES text, subject identifiers, human-annotation samples, system-evaluation samples, or message-level model predictions.
 
@@ -881,7 +951,7 @@ Some derived artifacts are intentionally excluded from Git because they contain 
 
 If you use this repository in academic work, please cite the associated publication.
 
-The complete BibTeX entry will be added after the manuscript has been accepted for publication.
+A complete citation will be added after the manuscript has been accepted for publication.
 
 ## License
 
@@ -893,4 +963,4 @@ Any third-party software, models, APIs, and datasets used by the pipeline remain
 
 ## Contact
 
-For questions about the code or reproducibility materials, please open an issue in the repository.
+For questions about the code, reproducibility pipeline, or experimental methodology, please open an issue in the repository.

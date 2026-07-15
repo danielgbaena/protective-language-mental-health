@@ -300,9 +300,7 @@ if raw_corpus_available:
 
         raw_counts[group]["subjects"] += 1
         raw_counts[group]["original"] += len(raw_messages)
-        raw_counts[group]["retained_gt5"] += sum(
-            count > 5 for count in token_counts
-        )
+        raw_counts[group]["retained_gt5"] += sum(count > 5 for count in token_counts)
 
     for group, (expected_subjects, expected_messages) in group_expected.items():
         check_exact(
@@ -425,12 +423,16 @@ for (left, right), expected in inter_llm_expected.items():
 
 section = "Evaluation: human agreement"
 
-human_columns = ["Dani", "Alba", "Jaime"]
+human_columns = [
+    "annotator_1",
+    "annotator_2",
+    "annotator_3",
+]
 
 human_pairs = [
-    ("Dani", "Alba"),
-    ("Dani", "Jaime"),
-    ("Alba", "Jaime"),
+    ("annotator_1", "annotator_2"),
+    ("annotator_1", "annotator_3"),
+    ("annotator_2", "annotator_3"),
 ]
 
 human_kappas = []

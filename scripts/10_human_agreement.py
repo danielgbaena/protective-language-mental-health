@@ -7,20 +7,21 @@ from sklearn.metrics import cohen_kappa_score
 DATA_PATH = Path("data/human_agreement.csv")
 
 
+ANNOTATOR_COLUMNS = ["annotator_1", "annotator_2", "annotator_3"]
+
 ANNOTATOR_LABELS = {
-    "Dani": "Annotator 1",
-    "Alba": "Annotator 2",
-    "Jaime": "Annotator 3",
+    "annotator_1": "Annotator 1",
+    "annotator_2": "Annotator 2",
+    "annotator_3": "Annotator 3",
 }
-ANNOTATORS = ["Dani", "Alba", "Jaime"]
 
 
 df = pd.read_csv(DATA_PATH)
 
 pairwise_results = []
 
-for i, annotator_1 in enumerate(ANNOTATORS):
-    for annotator_2 in ANNOTATORS[i + 1 :]:
+for i, annotator_1 in enumerate(ANNOTATOR_COLUMNS):
+    for annotator_2 in ANNOTATOR_COLUMNS[i + 1 :]:
         kappa = cohen_kappa_score(df[annotator_1], df[annotator_2])
 
         pairwise_results.append(
@@ -40,7 +41,7 @@ kappas = [result["cohen_kappa"] for result in pairwise_results]
 
 print(f"Range: {min(kappas):.4f} - {max(kappas):.4f}")
 
-reliability_data = df[ANNOTATORS].to_numpy().T
+reliability_data = df[ANNOTATOR_COLUMNS].to_numpy().T
 
 alpha = krippendorff.alpha(
     reliability_data=reliability_data,
