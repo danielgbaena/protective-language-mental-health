@@ -42,7 +42,7 @@ In particular, the public repository does not include:
 - prompt-sensitivity prediction files containing evaluation texts;
 - subject-level intermediate datasets containing MentalRiskES subject identifiers.
 
-These artifacts can be downloaded from the original source when applicable or regenerated locally by executing the provided pipeline.
+These artifacts are either obtained through the official MentalRiskES access procedure (where applicable) or regenerated locally by executing the provided pipeline when the necessary data, evaluation files, and API credentials are available.
 
 Aggregate statistical outputs that do not contain message text or subject identifiers are retained in the repository where appropriate.
 
@@ -796,7 +796,7 @@ Because some intermediate artifacts are intentionally not tracked by Git, reprod
 
 Requires:
 
-- downloading the publicly available MentalRiskES corpus from its official repository;
+- obtaining the official MentalRiskES research collection from its authors under the required data-use agreement and extracting the provided corpusMentalRiskES.zip archive into data/raw/corpusMentalRiskES/;
 - API credentials for the three LLM providers;
 - execution of preprocessing;
 - execution of all LLM annotation experiments;
@@ -804,7 +804,7 @@ Requires:
 - availability or reconstruction of the human-annotation evaluation files required by the evaluation scripts;
 - execution of all downstream analysis scripts.
 
-This level reproduces the computational workflow from the publicly available source corpus and the study-specific human evaluation data.
+This level reproduces the complete computational workflow using the official MentalRiskES research collection together with the required study-specific evaluation resources.
 
 ### Level 2: Analysis Reproduction from Local Intermediate Artifacts
 
@@ -856,25 +856,15 @@ Some derived artifacts are intentionally excluded from Git because they contain 
 
 ## Citation
 
-If you use this repository, please cite the associated paper.
+If you use this repository in academic work, please cite the associated publication.
 
-```bibtex
-@article{garciabaena_protective_language,
-  title   = {TODO: Add final article title},
-  author  = {TODO: Add final author list},
-  journal = {TODO: Add journal},
-  year    = {TODO: Add publication year},
-  doi     = {TODO: Add DOI}
-}
-```
-
-The citation information will be updated after publication.
+The complete BibTeX entry will be added after the manuscript has been accepted for publication.
 
 ## License
 
 The source code in this repository is subject to the license specified by the repository authors.
 
-The MentalRiskES corpus is distributed separately through its official repository and remains subject to the terms and licensing information specified by the MentalRiskES authors.
+The MentalRiskES corpus is distributed separately by its authors under its own data-use agreement and licensing conditions.
 
 Any third-party software, models, APIs, and datasets used by the pipeline remain subject to their respective licenses and terms of use.
 
