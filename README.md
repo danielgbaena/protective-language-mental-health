@@ -142,6 +142,7 @@ Message-level and subject-level datasets
 
 ## Requirements
 
+
 The experiments were implemented in Python.
 
 Using a virtual environment is recommended:
@@ -159,6 +160,28 @@ If the virtual environment already exists:
 source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
+
+## Quick Start
+
+For a first-time setup, the recommended workflow is:
+
+1. Clone this repository.
+2. Create and activate a Python virtual environment.
+3. Install the required dependencies with `pip install -r requirements.txt`.
+4. Obtain the official **MentalRiskES** research collection from its authors by completing the required data-use access procedure.
+5. Extract the provided `corpusMentalRiskES.zip` archive into:
+
+```text
+data/raw/corpusMentalRiskES/
+```
+
+6. Run the preprocessing pipeline:
+
+```bash
+python scripts/01_prepare_data.py
+```
+
+After preprocessing, continue with the remaining scripts following the Recommended Execution Order described later in this document.
 
 ## API Configuration
 
