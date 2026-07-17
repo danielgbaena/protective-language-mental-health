@@ -1,29 +1,29 @@
-# Protective Language in Mental Health Discourse
+# Hope Speech for Mental Health Analysis
 
-Code and reproducibility materials for the study of **Hope Speech (HS) as a protective linguistic signal in depression-related social media discourse**.
+Code and reproducibility materials accompanying the study of Hope Speech (HS) as a discourse-level proxy for supportive and future-oriented communication in depression-related social media discourse.
 
-The repository contains the complete preprocessing, annotation, evaluation, statistical analysis, robustness analysis, figure generation, and manuscript-audit pipeline used in the study.
+The repository contains the complete preprocessing, annotation, evaluation, statistical analyses, robustness analyses, figure generation, and manuscript-audit pipeline used in the study.
 
-The repository supports the analysis of Spanish social media messages from the **MentalRiskES** corpus and compares multiple Hope Speech annotation approaches, including:
+The repository supports the analysis of Spanish social media messages from the MentalRiskES corpus and compares multiple HS annotation approaches, including:
 
-- a lexicon-based baseline;
+- a lexical-based baseline;
 - a multilingual sentiment baseline;
 - three Large Language Models (LLMs);
 - majority-vote consensus across the three LLMs;
 - human annotation on an evaluation sample;
 - prompt-sensitivity analysis;
 - unanimous-prediction sensitivity analysis;
-- adjusted statistical analysis;
-- multiple-comparison correction;
+- adjusted statistical analyses;
+- multiple-comparison correction; and
 - effect-size estimation with confidence intervals.
 
 ## Repository Scope
 
-This repository is intended to support transparent inspection and reproduction of the computational methodology and analyses reported in the manuscript.
+This repository accompanies the study *Hope Speech for Mental Health Analysis: A Discourse-Level Proxy for Protective Signals in Spanish Social Media*.
 
-The experiments use the **MentalRiskES** research collection. The dataset is distributed by its authors under a research data-use agreement and is intentionally not redistributed in this repository.
+The objective of the study is to investigate whether HS, originally operationalized in Equality, Diversity, and Inclusion (EDI) research, can be meaningfully observed as a discourse-level phenomenon in mental health-related social media discourse.
 
-Researchers wishing to reproduce the preprocessing pipeline should obtain the official `corpusMentalRiskES.zip` archive from the MentalRiskES authors after completing the required access procedure, then extract it under:
+Throughout the study, HS is treated as an observable discourse-level proxy for supportive and future-oriented communication rather than as a direct measurement of psychological hope or a validated protective factor. Consequently, the reported analyses are descriptive, correlational, and conducted exclusively at the aggregate user level. The repository is intended solely to support reproducibility of the computational experiments and should not be interpreted as providing methods for diagnosis, prediction, screening, or automated mental health assessment.
 
 ```text
 data/raw/corpusMentalRiskES/
@@ -118,7 +118,7 @@ MentalRiskES corpus
 Data preprocessing
         │
         ▼
-LLM annotation
+LLM weak annotation
         │
         ▼
 Annotation merging
@@ -285,7 +285,7 @@ from:
 
 ## LLM Annotation
 
-Three LLMs are used:
+Three LLMs are employed as weak annotators:
 
 ```text
 deepseek-chat
@@ -412,7 +412,7 @@ Run:
 python scripts/06_aggregate_subjects.py
 ```
 
-The script aggregates message-level predictions at the subject level.
+The script aggregates message-level HS annotations at the subject level for the aggregate analyses reported in the manuscript.
 
 The resulting local artifact is:
 
@@ -430,7 +430,7 @@ Run:
 python scripts/07_descriptive_statistics.py
 ```
 
-The script computes descriptive statistics for the Hope Speech annotation approaches.
+The script computes descriptive statistics for the HS annotation approaches.
 
 The aggregate output is written to:
 
@@ -574,7 +574,7 @@ python scripts/14_effect_sizes.py
 
 The script computes rank-biserial effect sizes and confidence intervals for the principal group comparisons.
 
-These analyses complement statistical significance tests by quantifying the magnitude and uncertainty of the observed differences.
+These analyses complement statistical significance tests by quantifying the magnitude and uncertainty of the observed aggregate group differences.
 
 The aggregate output is written to:
 
@@ -607,7 +607,7 @@ Run:
 python scripts/16_unanimous_analysis.py
 ```
 
-The unanimous-prediction analysis restricts the analysis to messages for which all three LLMs produced the same Hope Speech classification.
+The unanimous-prediction analysis restricts the analysis to messages for which all three LLMs produced the same HS classification.
 
 The analysis reports:
 
@@ -658,9 +658,9 @@ The audit checks claims concerning:
 - inter-LLM agreement;
 - human annotation reliability;
 - LLM-to-human evaluation;
-- user-level Hope Speech means;
+- user-level HS means;
 - baseline agreement;
-- Hope Speech–sentiment divergence;
+- HS–sentiment divergence;
 - Kruskal-Wallis tests;
 - effect sizes;
 - confidence intervals;
@@ -697,7 +697,7 @@ Run:
 python scripts/19_prompt_sensitivity_analysis.py
 ```
 
-The script evaluates the same three LLMs under an alternative, domain-neutral Hope Speech prompt.
+The script evaluates the same three LLMs under an alternative, domain-neutral HS prompt.
 
 Specific models can be selected with:
 
@@ -951,7 +951,7 @@ Some derived artifacts are intentionally excluded from Git because they contain 
 
 If you use this repository in academic work, please cite the associated publication.
 
-A complete citation will be added after the manuscript has been accepted for publication.
+A complete citation and persistent DOI will be added after publication.
 
 ## License
 
@@ -964,3 +964,7 @@ Any third-party software, models, APIs, and datasets used by the pipeline remain
 ## Contact
 
 For questions about the code, reproducibility pipeline, or experimental methodology, please open an issue in the repository.
+
+## Intended Use
+
+This repository accompanies an exploratory, hypothesis-driven study of HS in mental health-related social media discourse. The provided code and annotation pipeline are intended exclusively for aggregate-level research analyses and reproducibility of the reported experiments. They are not designed or validated for individual-level prediction, diagnosis, screening, intervention, or clinical decision-making.
